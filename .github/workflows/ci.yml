@@ -16,10 +16,12 @@ jobs:
       - uses: actions/checkout@v7
       - name: Install repository toolchain
         run: rustup toolchain install --no-self-update
+      - name: Check toolchain and production features
+        run: python3 .github/scripts/check-cargo-contracts.py
       - name: Format and lint
         run: |
           cargo fmt --all --check
-          rustfmt --edition 2024 --check .github/fixtures/packaged-consumer/src/main.rs
+          rustfmt --edition 2024 --check .github/fixtures/packaged-consumer/src/*.rs
           cargo clippy --all-targets --all-features --locked -- -D warnings
       - name: Debug and release feature matrix
         run: |
@@ -33,6 +35,8 @@ jobs:
             cargo run --example ganzhi --profile "$profile" --locked
             cargo run --example ganzhi --profile "$profile" --features serde --locked
           done
+      - name: Verify benchmark inputs without timing
+        run: cargo bench --bench core_operations --bench serde_decode --features serde --locked -- --verify-only
       - name: Bare-metal libraries (no std, with and without serde)
         run: |
           cargo build --lib --target thumbv7m-none-eabi --no-default-features --locked
@@ -65,3 +69,5 @@ jobs:
           cd "$work_dir/consumer"
           cargo "+$minimum" run --offline
           cargo "+$minimum" run --offline --features serde
+          cargo "+$minimum" test --offline --doc
+          cargo "+$minimum" test --offline --doc --features serde

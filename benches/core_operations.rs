@@ -10,14 +10,14 @@ use matharts_core::{CyclicSequence, Ganzhi, Hexagram, HexagramPosition, Stem, Xu
 use serde_json::{Value, json};
 use std::hint::black_box;
 
+#[path = "../tests/fixtures/encoding.rs"]
+mod encoding_fixture;
 #[path = "support/measure.rs"]
 mod measure;
 use measure::{BATCH_MILLIS, SAMPLE_COUNT, measure};
 
 fn frozen_ganzhi(checks: &mut Vec<Value>) -> Vec<Ganzhi> {
-    let encoding: Value =
-        serde_json::from_str(include_str!("../tests/fixtures/encoding-v3.json")).unwrap();
-    assert_eq!(encoding["schema_version"], 3);
+    let encoding = encoding_fixture::load();
     let rows = encoding["Ganzhi"].as_array().expect("frozen Ganzhi rows");
     assert_eq!(rows.len(), 60);
     let mut values = Vec::with_capacity(60);

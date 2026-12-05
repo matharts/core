@@ -7,9 +7,11 @@ use matharts_core::{Nayin, Xun};
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::{Value, json};
 
+#[path = "fixtures/encoding.rs"]
+mod encoding_fixture;
+
 fn fixture() -> Value {
-    let value: Value = serde_json::from_str(include_str!("fixtures/encoding-v3.json")).unwrap();
-    assert_eq!(value["schema_version"], 3);
+    let value = encoding_fixture::load();
     assert_frozen_ganzhi_pairs(&value);
     value
 }
@@ -494,6 +496,26 @@ fn current_struct_models_use_named_fields_and_explicit_optional_slots() {
 }
 
 #[test]
+fn hidden_stems_compact_map_cannot_omit_optional_fields() {
+    for (present, missing) in [("secondary", "tertiary"), ("tertiary", "secondary")] {
+        assert_de_tokens_error::<Compact<HiddenStems>>(
+            &[
+                Token::Map { len: Some(2) },
+                Token::Str("primary"),
+                Token::UnitVariant {
+                    name: "Stem",
+                    variant: "Jia",
+                },
+                Token::Str(present),
+                Token::None,
+                Token::MapEnd,
+            ],
+            &format!("missing field `{missing}`"),
+        );
+    }
+}
+
+#[test]
 fn record_json_rejects_legacy_shapes_unknown_missing_and_duplicate_fields() {
     for input in [
         r#"["Jia","Zi"]"#,
@@ -526,6 +548,7 @@ fn record_json_rejects_legacy_shapes_unknown_missing_and_duplicate_fields() {
     );
     for input in [
         r#"["Jia",null,"Jia"]"#,
+        r#"["Jia","None","Jia"]"#,
         r#"{"primary":"Jia","secondary":null,"residual":"Jia"}"#,
         r#"{"primary":"Jia","secondary":null,"tertiary":"Jia","residual":null}"#,
         r#"{"primary":"Jia","secondary":null,"tertiary":"Jia","extra":true}"#,

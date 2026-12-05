@@ -203,9 +203,7 @@ mise exec -- hk install --mise
 mise exec -- hk check --all --slow
 ```
 
-[hk.pkl](https://github.com/matharts/core/blob/main/hk.pkl) 配置格式、严格 Clippy 及 Serde 关闭／开启两组 debug 测试；不带 `--slow` 时只检查格式与 Clippy。提交前检查暂存的 Rust 改动，推送前运行测试，纯文档改动跳过。
-
-[CI 工作流](https://github.com/matharts/core/blob/main/.github/workflows/ci.yml) 使用仓库固定的 Rust 运行格式与 Clippy 检查、debug／release 测试和示例、裸机 `no_std` 构建、严格 rustdoc 和打包。打包后，CI 解压 `.crate`，再用 `Cargo.toml` 声明的最低 Rust 版本运行[独立接入示例](https://github.com/matharts/core/tree/main/.github/fixtures/packaged-consumer)。示例分别验证默认模式和启用 `serde` 的 JSON 编解码。按改动选择检查的要求见 [AGENTS.md](https://github.com/matharts/core/blob/main/AGENTS.md)。
+[CI 工作流](https://github.com/matharts/core/blob/main/.github/workflows/ci.yml) 使用发布包和 `Cargo.toml` 声明的最低 Rust 版本运行 README 示例与[独立消费程序](https://github.com/matharts/core/tree/main/.github/fixtures/packaged-consumer)，分别验证默认配置和启用 `serde` 的配置。
 
 生成并打开公共接口文档：
 
@@ -220,7 +218,7 @@ rtk proxy mise exec -- cargo bench --bench serde_decode --features serde --locke
 rtk proxy mise exec -- cargo bench --bench core_operations --features serde --locked
 ```
 
-运行结果为本机批次平均耗时。解码基准默认检查 19 类型、测量 171 项；核心操作独立测量 7 项。编译期单类型隔离、四处修改的实测结果及纳音连带差异核查见仓库中的 [2026-10-10 优化及隔离复测](https://github.com/matharts/core/blob/511f4c88fc18b6be2123fcd8a00e877f81b27b36/docs/reviews/2026-10-10-parallel-optimizations.md)。该记录对应链接所指提交的源码与本机测量环境；后续修改需重新取得相应验证证据。
+追加 `-- --verify-only` 只验收基准输入。历史结果见 [2026-10-10 优化及隔离复测](https://github.com/matharts/core/blob/511f4c88fc18b6be2123fcd8a00e877f81b27b36/docs/reviews/2026-10-10-parallel-optimizations.md)。
 
 发布包包含源码、独立测试与样本、示例、现行基准源码、README 及配图、许可证和领域词表。性能原始记录、反向补丁与开发流程文件保留在仓库。检查包内容并实际编译打包后的 crate：
 
@@ -239,9 +237,7 @@ rtk proxy mise exec -- cargo package --features serde --locked
 | 接入与公共接口 | 本 README、[src/lib.rs](src/lib.rs) 与生成的 rustdoc |
 | 统一领域术语 | [CONTEXT.md](CONTEXT.md) |
 | 结构、规则来源与编码契约 | 所属类型的 rustdoc、源码与 [tests/](tests/)；独立样本见 [tests/fixtures/](tests/fixtures/) |
-| 项目职责与开发要求 | 仓库中的 [AGENTS.md](https://github.com/matharts/core/blob/main/AGENTS.md) |
-| 任务管理 | [GitHub Issues](https://github.com/matharts/core/issues)、[Issue 操作](https://github.com/matharts/core/blob/main/docs/agents/issue-tracker.md)、[分诊标签](https://github.com/matharts/core/blob/main/docs/agents/triage-labels.md) |
-| 领域文档维护 | [领域文档规则](https://github.com/matharts/core/blob/main/docs/agents/domain.md) |
+| 任务与规格 | [GitHub Issues](https://github.com/matharts/core/issues) |
 
 ## 许可证
 

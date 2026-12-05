@@ -14,6 +14,8 @@ use serde::{Deserializer, Serialize};
 use serde_json::{Value, json};
 use std::hint::black_box;
 
+#[path = "../tests/fixtures/encoding.rs"]
+mod encoding_fixture;
 #[path = "support/measure.rs"]
 mod measure;
 use measure::{BATCH_MILLIS, SAMPLE_COUNT, measure};
@@ -226,8 +228,7 @@ fn bench_type<T>(
 #[cfg_attr(serde_bench_isolated, allow(unused_variables))]
 fn main() {
     let verify_only = std::env::args().any(|arg| arg == "--verify-only");
-    let encoding: Value =
-        serde_json::from_str(include_str!("../tests/fixtures/encoding-v3.json")).unwrap();
+    let encoding = encoding_fixture::load();
     let pairs: Value =
         serde_json::from_str(include_str!("../tests/fixtures/pair-groups-v1.json")).unwrap();
     let branch_pairs: Value =
